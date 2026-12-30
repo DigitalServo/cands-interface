@@ -41,14 +41,6 @@ impl super::super::TCAN455xController {
         | (SWE_DIS << 1)
         | (TESTMODE_CONFIG << 0);
 
-        Self::generate_write_command(addr, vec![data])
+        Self::generate_write_command(addr, &[data])
     }
 }
-
-
-
-
-
-
-
-

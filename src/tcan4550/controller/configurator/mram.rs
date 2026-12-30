@@ -149,79 +149,73 @@ impl super::super::TCAN455xController {
     pub fn set_sidfc() -> Vec<u8> {
         let addr: u16 =  REG_MCAN_SIDFC;
         let data: u32 = (MRAMCONFIG_NUMOFELEMENTS_SID << 16) | MRAM_OFFSETADDR_SID as u32;
-        Self::generate_write_command(addr, vec![data])
+        Self::generate_write_command(addr, &[data])
     }
 
     pub fn set_xidfc() -> Vec<u8> {
         let addr: u16 =  REG_MCAN_XIDFC;
         let data: u32 = (MRAMCONFIG_NUMOFELEMENTS_XID << 16) | MRAM_OFFSETADDR_XID as u32;
-        Self::generate_write_command(addr, vec![data])
+        Self::generate_write_command(addr, &[data])
     }
 
     pub fn set_rxf0c() -> Vec<u8> {
         let addr: u16 =  REG_MCAN_RXF0C;
         let data: u32 = REG_BITS_MCAN_RXF0C_F0OM_OVERWRITE | (RXFIFO0_WM << 24) | (MRAMCONFIG_NUMOFELEMENTS_RXFIFO0 << 16) | MRAM_OFFSETADDR_RXFIFO0 as u32;
-        Self::generate_write_command(addr, vec![data])
+        Self::generate_write_command(addr, &[data])
     }
 
     pub fn set_rxf1c() -> Vec<u8> {
         let addr: u16 =  REG_MCAN_RXF1C;
         let data: u32 = REG_BITS_MCAN_RXF0C_F0OM_OVERWRITE | (RXFIFO1_WM << 24) | (MRAMCONFIG_NUMOFELEMENTS_RXFIFO1 << 16) | MRAM_OFFSETADDR_RXFIFO1 as u32;
-        Self::generate_write_command(addr, vec![data])
+        Self::generate_write_command(addr, &[data])
     }
 
     pub fn set_rxbc() -> Vec<u8> {
         let addr: u16 =  REG_MCAN_RXBC;
         let data: u32 = MRAM_OFFSETADDR_RXBC as u32;
-        Self::generate_write_command(addr, vec![data])
+        Self::generate_write_command(addr, &[data])
     }
 
     pub fn set_rxesc() -> Vec<u8> {
         let addr: u16 =  REG_MCAN_RXESC;
         let data: u32 = (RXBCDATASIZE.code << 8) | (RXFIFO1DATASIZE.code << 4) | (RXFIFO0DATASIZE.code);
-        Self::generate_write_command(addr, vec![data])
+        Self::generate_write_command(addr, &[data])
     }
 
     pub fn set_txefc() -> Vec<u8> {
         let addr: u16 =  REG_MCAN_TXEFC;
         let data: u32 = (TXEFC_WM << 24) | (MRAMCONFIG_NUMOFELEMENTS_TXEFC << 16) | MRAM_OFFSETADDR_TXEFC as u32;
-        Self::generate_write_command(addr, vec![data])
+        Self::generate_write_command(addr, &[data])
     }
 
     pub fn set_txbc() -> Vec<u8> {
         let addr: u16 =  REG_MCAN_TXBC;
         let data: u32 = (MRAMCONFIG_NUMOFELEMENTS_TXBC << 24) | (0 << 16) | MRAM_OFFSETADDR_TXBC as u32;
-        Self::generate_write_command(addr, vec![data])
+        Self::generate_write_command(addr, &[data])
     }
 
     pub fn set_txesc() -> Vec<u8> {
         let addr: u16 =  REG_MCAN_TXESC;
         let data: u32 = TXFIFODATASIZE.code;
-        Self::generate_write_command(addr, vec![data])
+        Self::generate_write_command(addr, &[data])
     }
 
     // Filter configuration
+    // The number of elements must be checked by a caller (<= MRAMCONFIG_NUMOFELEMENTS_SID / XID).
     pub fn set_sid(sidf_config: &[SIDConfig]) -> Vec<u8> {
-        let mut reg_data: Vec<u32> = Vec::new();
-        for i in 0..MRAMCONFIG_NUMOFELEMENTS_SID as usize {
-            reg_data.push((sidf_config[i].sft << 30) | (sidf_config[i].sfec << 27) | (sidf_config[i].sidf1 << 16) | sidf_config[i].sidf2);
-        }
-
-        let addr: u16 =  MRAM_STARTADDR_SID as u16;
-        let data: Vec<u32> =  reg_data.to_vec();
-        Self::generate_write_command(addr, data)
+        let data: Vec<u32> = sidf_config
+            .iter()
+            .map(|f| (f.sft << 30) | (f.sfec << 27) | (f.sidf1 << 16) | f.sidf2)
+            .collect();
+        Self::generate_write_command(MRAM_STARTADDR_SID, &data)
     }
 
     pub fn set_xid(xidf_config: &[XIDConfig]) -> Vec<u8> {
-        let mut reg_data: Vec<u32> = Vec::new();
-        for i in 0..MRAMCONFIG_NUMOFELEMENTS_XID as usize {
-            reg_data.push((xidf_config[i].efec << 29) | xidf_config[i].eidf1);
-            reg_data.push((xidf_config[i].eft << 30) | xidf_config[i].eidf2);
-        }
-
-        let addr: u16 =  MRAM_STARTADDR_XID as u16;
-
-        Self::generate_write_command(addr, reg_data)
+        let data: Vec<u32> = xidf_config
+            .iter()
+            .flat_map(|f| [(f.efec << 29) | f.eidf1, (f.eft << 30) | f.eidf2])
+            .collect();
+        Self::generate_write_command(MRAM_STARTADDR_XID, &data)
     }
 
     pub fn get_txdata_start_addr(put_index: u16) -> u16 {

@@ -29,7 +29,7 @@ const DTSEG2: u32 = 4;
 const NBTP_NBPRS: u32 = (NBPRS - 1) << 16;
 const NBTP_NTSEG1: u32 = (NTSEG1 - 1) << 8;
 const NBTP_NTSEG2: u32 = (NTSEG2 - 1) << 0;
-const NBTP_NSJW: u32 = (NTSEG1 - 1) << 25;
+const NBTP_NSJW: u32 = (NTSEG2 - 1) << 25; // SJW must not exceed NTSEG2
 
 const DBTP_TDC: u32 = REG_BITS_MCAN_DBTP_TDC_EN;
 const DBTP_DBRPRS: u32 = (DBRPRS - 1) << 16;
@@ -100,31 +100,31 @@ impl super::super::TCAN455xController {
                 | (CCE << 1)
                 | (INIT << 0);
         let data: u32 = Self::unprotect_register(data);
-        Self::generate_write_command(addr, vec![data])
+        Self::generate_write_command(addr, &[data])
     }
 
     pub fn set_dbtp() -> Vec<u8> {
         let addr: u16 = REG_MCAN_DBTP;
         let data: u32 = DBTP_TDC | DBTP_DSJW | DBTP_DBRPRS | DBTP_DTSEG1 |  DBTP_DTSEG2;
-        Self::generate_write_command(addr, vec![data])
+        Self::generate_write_command(addr, &[data])
     }
 
     pub fn set_nbtp() -> Vec<u8> {
         let addr: u16 = REG_MCAN_NBTP;
         let data: u32 = NBTP_NSJW | NBTP_NBPRS | NBTP_NTSEG1 |  NBTP_NTSEG2;
-        Self::generate_write_command(addr, vec![data])
+        Self::generate_write_command(addr, &[data])
     }
 
     pub fn set_tdcr() -> Vec<u8> {
         let addr: u16 = REG_MCAN_TDCR;
         let data: u32 = TDCO;
-        Self::generate_write_command(addr, vec![data])
+        Self::generate_write_command(addr, &[data])
     }
     
     pub fn set_tscc() -> Vec<u8> {
         let addr: u16 = REG_MCAN_TSCC;
         let data: u32 = REG_BITS_MCAN_TSCC_COUNTER_EXTERNAL;
-        Self::generate_write_command(addr, vec![data])
+        Self::generate_write_command(addr, &[data])
     }
 
     pub fn set_mcan_ie() -> Vec<u8> {
@@ -161,14 +161,14 @@ impl super::super::TCAN455xController {
             | (MCANIRQ_RF0WE << 1)
             | (MCANIRQ_RF0NE << 0);
 
-        Self::generate_write_command(addr, vec![data])
+        Self::generate_write_command(addr, &[data])
         
     }
     
     pub fn set_mcan_ile() -> Vec<u8> {
         let addr: u16 = REG_MCAN_ILE;
         let data: u32 = (MCANIRQ_INT1_EN << 1) | (MCANIRQ_INT0_EN << 0);
-        Self::generate_write_command(addr, vec![data])
+        Self::generate_write_command(addr, &[data])
     }
 
 }
